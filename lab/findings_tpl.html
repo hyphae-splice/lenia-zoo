@@ -1,0 +1,39 @@
+<div>
+  <h3>1 · Robustness search</h3>
+  <h4>Ten niches hold creatures that rebuild themselves</h4>
+  <p>The first search rewarded novelty, so many finds were lucky survivors. This round uses <b>MAP-Elites</b>: a grid of behaviour niches (5 speed bands × 4 body-count bands), keeping in each the rule that scores best on robustness. A rule scores a point for each random start (of two) where it forms a bounded, persistent pattern by step 1,500, and another for each where that pattern regrows after a disc is cut through its largest body (mass back within 60–160% after 1,000 steps).</p>
+  <p>{ARCH_SUMMARY}</p>
+  <p><b>The score has blind spots.</b> It looks 2,500 steps ahead, and a drifting triangle that scored 100% died by step 3,000 in a later run. Controls also exposed fragility the score misses: the Rosette drifter and the Bead worm each failed when the same body was simply placed a few cells away.</p>
+</div>
+<div>
+  <h3>2 · The Ring glider's neighbourhood</h3>
+  <h4>Most single changes keep it gliding; one kernel is its backbone</h4>
+  <p>{SWEEP_SUMMARY}</p>
+  <p>The full map is in the <b>Neighbourhood</b> tab. Each square loads that variant live, starting from the adult glider.</p>
+</div>
+<div>
+  <h3>3 · Collisions</h3>
+  <h4>Ring gliders cannot meet their own kind</h4>
+  <p>All six meetings between two Ring gliders (head-on at four offsets, crossing at 90°, and following) ended the same way: the bodies fuse, the merged body inflates, and the world floods within 1,000 steps. A control showed the trigger is proximity, not impact: two gliders running side by side 32 cells apart also flood, while 44 cells apart they are fine.</p>
+  <p>Rosette drifters behave differently: in three of four head-on runs they turned away or slid past each other and survived. The Ring glider bounces off the Trefoil when the two species fully sense each other, and swallows the small ring.</p>
+</div>
+<div>
+  <h3>4 · Reefs</h3>
+  <h4>Sensing each other is what destabilises a reef</h4>
+  <p>Several species share one world: each keeps its own rules and senses the others' matter at strength λ, and matter is capped where they overlap. Across 15 pairs of 6 robust species, {REEF_COUNTS}</p>
+  <p>{REEF_ALWAYS}</p>
+  <p>Even at λ 0 a species can be lost: the overlap cap alone damaged the fast glider when the Ring glider crossed its path.</p>
+</div>
+<div>
+  <h3>5 · Balanced populations</h3>
+  <h4>Stable schools, but no ongoing turnover</h4>
+  <p>The goal was a rule where cells keep dividing and dying in balance. Evolving from the dividers and multi-cell packs of round one ({DIV_N} rule sets tried) found {DIV_BAL} that hold three or more separate bodies for 3,000 steps without dying out or covering more than 60% of the world.</p>
+  <p>Tracking body counts every 50 steps showed what they are: schools of 3–9 small roaming cells that mostly stop dividing once established. The closest to the goal, <b>Settling school</b>, divides from 6 to 11 cells, then settles at 9 and stays there through step 4,000: a population with a ceiling, but no lasting churn.</p>
+</div>
+<div>
+  <h3>The instruments</h3>
+  <h4>What the controls do</h4>
+  <p><b>Wound</b> cuts as you click or drag: a disc, square, slash (with angle), ring (cuts only the outer 2.5 cells) or scatter (removes random cells at the chosen density). Strength sets how much matter is removed. <b>Run wound test</b> applies the chosen wound to the centre of the largest body and tracks total mass for 1,000 steps, with a verdict.</p>
+  <p><b>Place</b> stamps the chosen species from the Reef tab, rotated in 90° steps. <b>Zoom</b> with a pinch, the scroll wheel, a trackpad pinch, the + and − buttons, or the keys + − 0. Zoomed out, the wrapping world repeats, with dashed seams. With the Pan tool, or two fingers, you can drag the view.</p>
+  <p>All runs on this page use the same rules as the Python experiments; the browser engine matched them to one decimal place of mass over 300 steps. Long runs still drift apart, because rounding differences grow.</p>
+</div>

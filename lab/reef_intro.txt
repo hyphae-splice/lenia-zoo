@@ -1,0 +1,1 @@
+Each pair started 68 cells apart and ran 3,000 steps at three coupling strengths. Six species, chosen because they passed a solo control: alone, at two different positions, they stayed within 30% of their mass for 3,000 steps (Budding cells excepted: they grow about 2× on their own). Click a square to load that run.

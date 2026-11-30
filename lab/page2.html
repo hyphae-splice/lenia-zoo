@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lenia Field Zoo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* One world, by choice: a dark microscope stage. Layout: live dish with its instruments on the left, tabs of specimens and experiments on the right, findings below. */
+  color-scheme: dark;
+  --stage: #0a0d12;
+  --bench: #12171f;
+  --rule: #263040;
+  --ink: #e6e2d6;
+  --dim: #98a0ab;
+  --lamp: #e8b04a;
+  --good: #7cc68a;
+  --warn: #e8b04a;
+  --bad: #e2715e;
+  --display: "Newsreader", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--stage); color: var(--ink); font: 15px/1.55 var(--body); padding: 24px 16px 56px; }
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+header h1 { font: 500 34px/1.1 var(--display); margin: 0 0 8px; text-wrap: balance; }
+header p { margin: 0; color: var(--dim); max-width: 70ch; }
+.main { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+.scope { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; }
+.dish { position: relative; background: #000; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; aspect-ratio: 1; touch-action: none; }
+.dish canvas { width: 100%; height: 100%; display: block; }
+.dish.t-wound canvas { cursor: crosshair; } .dish.t-place canvas { cursor: copy; } .dish.t-pan canvas { cursor: grab; }
+.flash { position: absolute; left: 10px; bottom: 10px; right: 10px; font: 12px var(--mono); color: var(--lamp); pointer-events: none; }
+.flash span { background: rgba(10,13,18,.85); padding: 3px 8px; border-radius: 3px; }
+.flash:empty { display: none; }
+.zoomctl { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.zoomctl button { width: 32px; height: 32px; padding: 0; font: 500 16px var(--mono); background: rgba(18,23,31,.85); }
+.zlabel { position: absolute; left: 10px; top: 8px; font: 11px var(--mono); color: var(--dim); background: rgba(10,13,18,.7); padding: 2px 6px; border-radius: 3px; pointer-events: none; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, .toggle, select { font: 500 13px var(--body); color: var(--ink); background: var(--bench); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 11px; cursor: pointer; }
+button:hover, .toggle:hover { border-color: var(--dim); }
+button:focus-visible, .toggle:focus-within, input:focus-visible, select:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+button[aria-pressed="true"] { border-color: var(--lamp); color: var(--lamp); }
+button:disabled { opacity: .45; cursor: default; }
+.toggle { display: inline-flex; gap: 7px; align-items: center; }
+.toggle input { accent-color: var(--lamp); margin: 0; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; margin-left: -1px; }
+.seg button:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 4px 4px 0; }
+.lbl { font: 11px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.panel { border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; background: color-mix(in srgb, var(--bench) 55%, transparent); }
+.slider { display: inline-flex; gap: 8px; align-items: center; font: 12px var(--mono); color: var(--dim); }
+.slider input { accent-color: var(--lamp); width: 110px; }
+.slider output { color: var(--ink); min-width: 3.6em; font-variant-numeric: tabular-nums; }
+.readout { display: flex; flex-wrap: wrap; gap: 4px 20px; font: 13px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.readout b { color: var(--ink); font-weight: 500; }
+.verdict { font: 13px var(--body); padding-left: 10px; border-left: 3px solid var(--rule); min-height: 1.5em; }
+.verdict.good { border-color: var(--good); } .verdict.warn { border-color: var(--warn); } .verdict.bad { border-color: var(--bad); }
+#spark { width: 100%; height: 54px; display: block; }
+.label h2 { font: italic 500 25px/1.15 var(--display); margin: 0; }
+.label .meta { font: 12px var(--mono); color: var(--lamp); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 3px; }
+.label p { margin: 6px 0 0; max-width: 64ch; }
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--rule); margin-bottom: 14px; flex-wrap: wrap; }
+.tabs a { font: 500 13px var(--body); color: var(--dim); text-decoration: none; padding: 8px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs a[aria-current="page"] { color: var(--ink); border-color: var(--lamp); }
+.tabs a:focus-visible { outline: 2px solid var(--lamp); }
+.pane { display: none; flex-direction: column; gap: 18px; }
+.pane.on { display: flex; }
+.pane h3 { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 4px; }
+.pane .sub { margin: 0 0 8px; color: var(--dim); font-size: 13.5px; max-width: 62ch; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 8px; }
+.spec { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; text-align: left; padding: 5px 9px 5px 5px; width: 100%; }
+.spec canvas { width: 52px; height: 52px; background: #000; border-radius: 3px; display: block; }
+.spec .nm { font: italic 500 16px/1.2 var(--display); display: block; }
+.spec .kd { font: 11px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .04em; display: flex; gap: 6px; flex-wrap: wrap; }
+.spec[aria-pressed="true"] .kd { color: var(--lamp); }
+.pill { font: 500 10.5px var(--mono); padding: 0 5px; border-radius: 3px; border: 1px solid currentColor; }
+.pill.good { color: var(--good); } .pill.warn { color: var(--warn); } .pill.bad { color: var(--bad); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; gap: 6px; align-items: center; padding: 3px 9px 3px 3px; }
+.chip canvas { width: 28px; height: 28px; border-radius: 3px; background: #000; }
+.exp { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; text-align: left; width: 100%; padding: 8px 11px; }
+.exp .t { font-weight: 500; }
+.exp .o { grid-column: 1 / -1; color: var(--dim); font-size: 13px; }
+.exp .tag { font: 11px var(--mono); color: var(--dim); align-self: start; }
+.hm { overflow-x: auto; }
+.hm table { border-collapse: separate; border-spacing: 2px; font: 11.5px var(--mono); font-variant-numeric: tabular-nums; }
+.hm th { color: var(--dim); font-weight: 400; padding: 0 6px 0 0; text-align: right; white-space: nowrap; }
+.hm thead th, .hm tbody tr:has(td) ~ tr:not(:has(td)) th { text-align: center; padding: 0 1px 3px; font-size: 10.5px; }
+.hm td { padding: 0; }
+.hm td button { width: 30px; height: 20px; padding: 0; border-radius: 2px; border: 1px solid transparent; display: block; }
+.hm td button[aria-pressed="true"] { border-color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 12px var(--mono); color: var(--dim); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 5px; }
+.findings { border-top: 1px solid var(--rule); padding-top: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px 36px; }
+.findings .span { grid-column: 1 / -1; margin-bottom: -10px; }
+.findings .span h3 { color: var(--lamp); }
+.findings h3 { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 8px; }
+.findings h4 { font: italic 500 20px/1.2 var(--display); margin: 0 0 8px; text-wrap: balance; }
+.findings p { margin: 0 0 10px; color: var(--dim); max-width: 64ch; }
+.findings p b { color: var(--ink); font-weight: 500; }
+.funnel { font: 13px var(--mono); font-variant-numeric: tabular-nums; border-collapse: collapse; width: 100%; }
+.funnel td { padding: 4px 0; border-bottom: 1px solid var(--rule); color: var(--dim); vertical-align: top; }
+.funnel td:first-child { color: var(--ink); text-align: right; padding-right: 12px; width: 5.5em; }
+.hide { display: none !important; }
+@media (max-width: 860px) { .main { grid-template-columns: 1fr; } .scope { position: static; } header h1 { font-size: 28px; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Lenia Field Zoo</h1>
+    <p>Artificial lifeforms found by automated search of three-field Lenia rules, running live in your browser. Wound them, crash them into each other, or build a reef of several species in one world.</p>
+  </header>
+
+  <div class="main">
+    <section class="scope" aria-label="Live dish">
+      <div class="dish t-wound" id="dish">
+        <canvas id="view" aria-label="Simulation view. Pinch or scroll to zoom."></canvas>
+        <div class="zlabel" id="zlabel">1×</div>
+        <div class="zoomctl">
+          <button type="button" id="zin" aria-label="Zoom in">+</button>
+          <button type="button" id="zout" aria-label="Zoom out">−</button>
+          <button type="button" id="zfit" aria-label="Fit world" style="font-size:11px">fit</button>
+        </div>
+        <div class="flash" id="flash" role="status"></div>
+      </div>
+
+      <div class="row">
+        <button id="play" type="button">Pause</button>
+        <button id="restart" type="button">Restart</button>
+        <span class="seg" role="group" aria-label="Speed">
+          <button type="button" data-speed="1">1×</button><button type="button" data-speed="2" aria-pressed="true">2×</button><button type="button" data-speed="4">4×</button><button type="button" data-speed="8">8×</button>
+        </span>
+        <label class="toggle" for="follow"><input type="checkbox" id="follow"> Follow</label>
+        <span class="seg" role="group" aria-label="Colour">
+          <button type="button" data-colour="fields" aria-pressed="true">Fields</button><button type="button" data-colour="species">By species</button>
+        </span>
+      </div>
+      <div class="readout">
+        <span>step <b id="rStep">0</b></span><span>mass <b id="rMass">0</b></span><span>cover <b id="rCover">0%</b></span><span>species <b id="rSpecies">1</b></span><span><b id="rRate">0</b> steps/s</span>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <span class="lbl">Tool</span>
+          <span class="seg" role="group" aria-label="Tool">
+            <button type="button" data-tool="wound" aria-pressed="true">Wound</button><button type="button" data-tool="place">Place</button><button type="button" data-tool="pan">Pan</button>
+          </span>
+          <span class="slider" id="lamBox" title="How strongly each species senses the others' matter as if it were its own">sensing λ <input type="range" id="lam" min="0" max="1" step="0.05" value="0.5"><output id="lamOut">0.50</output></span>
+        </div>
+        <div class="row" id="woundCtl">
+          <span class="seg" role="group" aria-label="Wound shape">
+            <button type="button" data-shape="disc" aria-pressed="true">Disc</button><button type="button" data-shape="square">Square</button><button type="button" data-shape="slash">Slash</button><button type="button" data-shape="ring">Ring</button><button type="button" data-shape="scatter">Scatter</button>
+          </span>
+          <span class="slider">size <input type="range" id="wsize" min="2" max="30" step="1" value="6"><output id="wsizeOut">6 cells</output></span>
+          <span class="slider">strength <input type="range" id="wstr" min="10" max="100" step="5" value="100"><output id="wstrOut">100%</output></span>
+          <span class="slider hide" id="angBox">angle <input type="range" id="wang" min="0" max="175" step="5" value="45"><output id="wangOut">45°</output></span>
+        </div>
+        <div class="row hide" id="placeCtl">
+          <span class="lbl">Placing</span><b id="placeName" style="font-weight:500"></b>
+          <button type="button" id="rotL" aria-label="Rotate left">↺</button><button type="button" id="rotR" aria-label="Rotate right">↻</button>
+          <span class="readout"><span>facing <b id="rotOut">0°</b></span></span>
+          <button type="button" id="clearWorld">Clear world</button>
+        </div>
+        <div class="row">
+          <button type="button" id="testBtn">Run wound test</button>
+          <span class="hint" style="color:var(--dim);font-size:12.5px">Applies the wound above to the largest body, then tracks its mass for 1,000 steps.</span>
+        </div>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+        <canvas id="spark" height="54" class="hide"></canvas>
+      </div>
+
+      <div class="label">
+        <div class="meta" id="lMeta"></div>
+        <h2 id="lName"></h2>
+        <p id="lNote"></p>
+      </div>
+    </section>
+
+    <section aria-label="Specimens and experiments">
+      <nav class="tabs" aria-label="Sections">
+        <a href="#zoo" data-tab="zoo">Zoo</a><a href="#reef" data-tab="reef">Reef</a><a href="#experiments" data-tab="experiments">Experiments</a><a href="#neighbourhood" data-tab="neighbourhood">Neighbourhood</a>
+      </nav>
+      <div class="pane" id="p-zoo"></div>
+      <div class="pane" id="p-reef">
+        <div>
+          <h3>Build a reef</h3>
+          <p class="sub">Pick a species, then click the dish to place it. Up to four species can share one world. Each keeps its own rules; λ sets how much it treats the others' matter as its own (0: they pass through each other, 1: full contact). Matter is capped where species overlap.</p>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div><h3>Multi-species reefs</h3><p class="sub" id="multiIntro"></p><div class="list" id="multiList" style="grid-template-columns:1fr"></div></div>
+        <div><h3>Reef pairs</h3><p class="sub" id="reefIntro"></p><div class="legend" id="reefLegend"></div><div class="hm" style="margin-top:8px"><table id="reefTable"></table></div></div>
+      </div>
+      <div class="pane" id="p-experiments">
+        <div><h3>Predators and prey</h3><p class="sub" id="ppIntro"></p><div class="list" id="ppList" style="grid-template-columns:1fr"></div></div>
+        <div><h3>Collisions</h3><p class="sub">Copies of a glider aimed at each other, and the Ring glider aimed at other species. Outcomes are from 1,500-step test runs; a live run can differ because small rounding differences grow.</p><div class="list" id="colList" style="grid-template-columns:1fr"></div></div>
+      </div>
+      <div class="pane" id="p-neighbourhood"></div>
+    </section>
+  </div>
+
+  <section class="findings" id="findings"></section>
+</div>
+
+<script type="text/plain" id="wsrc">
+/*ENGINE*/
+/*SIM*/
+const onMsg = createSim((m, tr) => self.postMessage(m, tr || []));
+self.onmessage = e => onMsg(e.data);
+</script>
+<script>
+const DATA = /*DATA*/;
+const N = 128, NN = N * N;
+const $ = id => document.getElementById(id);
+const SP = DATA.species;
+function b64(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+for (const k in SP) { SP[k].stateU = b64(SP[k].state); SP[k].bodyU = b64(SP[k].body); }
+function fieldsOf(u) { return [0, 1, 2].map(c => { const a = new Float64Array(NN); for (let i = 0; i < NN; i++) a[i] = u[i * 3 + c] / 255; return a; }); }
+function specOf(sp, mod) {
+  const s = { key: sp.key + (mod ? ':' + mod.tag : ''), R: sp.R, kernels: sp.kernels.map(k => Object.assign({}, k, { b: k.b.slice() })) };
+  if (mod) {
+    if (mod.name === 'R') s.R *= mod.m;
+    else { const k = s.kernels.find(q => q.k === mod.k); k[mod.name] *= mod.m; }
+    s.kernels = s.kernels.filter(k => k.h > 0);
+  }
+  return s;
+}
+
+// ---------- simulation transport: worker, or main-thread fallback ----------
+let send;
+(function () {
+  const src = $('wsrc').textContent;
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = e => onSim(e.data); w.onerror = () => fallback();
+    send = (m, tr) => w.postMessage(m, tr || []);
+  } catch (e) { fallback(); }
+  function fallback() {
+    const fn = new Function('post', src.replace('const onMsg = createSim((m, tr) => self.postMessage(m, tr || []));\nself.onmessage = e => onMsg(e.data);', 'return createSim(post);'));
+    const h = fn(m => setTimeout(() => onSim(m), 0));
+    send = m => setTimeout(() => h(m), 0);
+  }
+})();
+
+// ---------- view: zoom, pan, torus tiling ----------
+const view = $('view'), vctx = view.getContext('2d'), dish = $('dish');
+const small = document.createElement('canvas'); small.width = small.height = N;
+const sctx = small.getContext('2d');
+let W = 512, V = { z: 4, cx: N / 2, cy: N / 2 }, fitZ = 4, lastFrame = null, hover = null;
+function resize() {
+  const r = dish.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  W = Math.round(r.width * dpr); view.width = view.height = W;
+  const nf = W / N; V.z *= nf / fitZ; fitZ = nf; render();
+}
+new ResizeObserver(resize).observe(dish);
+const clampZ = z => Math.min(fitZ * 10, Math.max(fitZ / 3, z));
+function toWorld(px, py) { return [V.cx + (px - W / 2) / V.z, V.cy + (py - W / 2) / V.z]; }
+function evPx(e) { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * W / r.height]; }
+function zoomAt(px, py, f) {
+  const [wx, wy] = toWorld(px, py); V.z = clampZ(V.z * f);
+  V.cx = wx - (px - W / 2) / V.z; V.cy = wy - (py - W / 2) / V.z; render();
+}
+function fit() { V.z = fitZ; V.cx = N / 2; V.cy = N / 2; render(); }
+function render() {
+  vctx.fillStyle = '#000'; vctx.fillRect(0, 0, W, W);
+  const left = V.cx - W / 2 / V.z, top = V.cy - W / 2 / V.z, right = V.cx + W / 2 / V.z, bottom = V.cy + W / 2 / V.z;
+  vctx.imageSmoothingEnabled = V.z < fitZ * 4; vctx.imageSmoothingQuality = 'high';
+  const tiles = [];
+  for (let ty = Math.floor(top / N); ty * N < bottom; ty++) for (let tx = Math.floor(left / N); tx * N < right; tx++) tiles.push([tx, ty]);
+  for (const [tx, ty] of tiles) vctx.drawImage(small, (tx * N - left) * V.z, (ty * N - top) * V.z, N * V.z, N * V.z);
+  if (tiles.length > 1) {         // faint seams show where the torus wraps
+    vctx.strokeStyle = 'rgba(152,160,171,.28)'; vctx.setLineDash([4, 6]); vctx.lineWidth = 1;
+    for (const [tx, ty] of tiles) vctx.strokeRect((tx * N - left) * V.z, (ty * N - top) * V.z, N * V.z, N * V.z);
+    vctx.setLineDash([]);
+  }
+  if (hover) drawCursor(hover);
+  $('zlabel').textContent = (V.z / fitZ).toFixed(V.z / fitZ < 2 ? 2 : 1).replace(/\.?0+$/, '') + '×';
+}
+function drawCursor([px, py]) {
+  const z = V.z; vctx.save(); vctx.translate(px, py);
+  if (tool === 'wound') {
+    const s = +$('wsize').value * z; vctx.strokeStyle = 'rgba(232,176,74,.9)'; vctx.lineWidth = 1.5;
+    vctx.beginPath();
+    if (wshape === 'disc' || wshape === 'scatter') vctx.arc(0, 0, s, 0, 7);
+    else if (wshape === 'square') vctx.rect(-s, -s, 2 * s, 2 * s);
+    else if (wshape === 'ring') { vctx.arc(0, 0, s, 0, 7); vctx.moveTo(s - 2.5 * z, 0); vctx.arc(0, 0, Math.max(0, s - 2.5 * z), 0, 7); }
+    else { const a = +$('wang').value * Math.PI / 180; vctx.rotate(a); vctx.rect(-s, -1.5 * z, 2 * s, 3 * z); }
+    if (wshape === 'scatter') vctx.setLineDash([3, 3]);
+    vctx.stroke();
+  } else if (tool === 'place' && placeSel) {
+    const sp = SP[placeSel], m = sp.m; vctx.globalAlpha = 0.55; vctx.rotate(-rot * Math.PI / 2);
+    vctx.imageSmoothingEnabled = true; vctx.drawImage(thumbCanvas(placeSel, true), -m / 2 * z, -m / 2 * z, m * z, m * z);
+  }
+  vctx.restore();
+}
+
+// ---------- pointer: tools, pinch, wheel ----------
+const pts = new Map(); let pinch = null, panStart = null, lastCut = null;
+view.addEventListener('pointerdown', e => {
+  view.setPointerCapture(e.pointerId); pts.set(e.pointerId, evPx(e));
+  if (pts.size === 2) {
+    const [a, b] = [...pts.values()];
+    pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: V.z, w: toWorld((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) };
+    panStart = null; lastCut = null; return;
+  }
+  if (pts.size > 2) return;
+  const p = evPx(e);
+  if (tool === 'pan' || e.button === 1) { panStart = { p, cx: V.cx, cy: V.cy }; return; }
+  if (tool === 'wound') { doCut(p); lastCut = p; }
+  if (tool === 'place') doPlace(p);
+});
+view.addEventListener('pointermove', e => {
+  const p = evPx(e);
+  if (pts.has(e.pointerId)) pts.set(e.pointerId, p);
+  if (pinch && pts.size >= 2) {
+    const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    V.z = clampZ(pinch.z * d / pinch.d); V.cx = pinch.w[0] - (mx - W / 2) / V.z; V.cy = pinch.w[1] - (my - W / 2) / V.z;
+    hover = null; render(); return;
+  }
+  if (panStart) { V.cx = panStart.cx - (p[0] - panStart.p[0]) / V.z; V.cy = panStart.cy - (p[1] - panStart.p[1]) / V.z; render(); return; }
+  if (e.pointerType === 'mouse') { hover = p; }
+  if (lastCut && tool === 'wound' && Math.hypot(p[0] - lastCut[0], p[1] - lastCut[1]) > Math.max(2, +$('wsize').value) * V.z * 0.6) { doCut(p); lastCut = p; }
+  render();
+});
+function endPtr(e) { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { panStart = null; lastCut = null; } }
+view.addEventListener('pointerup', endPtr); view.addEventListener('pointercancel', endPtr);
+view.addEventListener('pointerleave', () => { hover = null; render(); });
+view.addEventListener('wheel', e => {
+  e.preventDefault(); const p = evPx(e);
+  zoomAt(p[0], p[1], Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0018)));
+}, { passive: false });
+$('zin').onclick = () => zoomAt(W / 2, W / 2, 1.5); $('zout').onclick = () => zoomAt(W / 2, W / 2, 1 / 1.5); $('zfit').onclick = fit;
+window.addEventListener('keydown', e => {
+  if (e.target.closest('input,select,textarea')) return;
+  if (e.key === '+' || e.key === '=') zoomAt(W / 2, W / 2, 1.25);
+  else if (e.key === '-') zoomAt(W / 2, W / 2, 0.8);
+  else if (e.key === '0') fit();
+  else if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+});
+const wrap = v => ((v % N) + N) % N;
+function woundParams() { return { shape: wshape, size: +$('wsize').value, strength: +$('wstr').value / 100, angle: +$('wang').value }; }
+function doCut(p) { const [x, y] = toWorld(p[0], p[1]); send({ type: 'cut', p: Object.assign(woundParams(), { x: wrap(x), y: wrap(y) }) }); }
+function doPlace(p) {
+  if (!placeSel) { flash('Pick a species in the Reef tab first.'); return; }
+  const [x, y] = toWorld(p[0], p[1]), sp = SP[placeSel];
+  send({ type: 'stamp', p: { spec: specOf(sp), body: sp.bodyU, m: sp.m, x: wrap(x), y: wrap(y), rot } });
+  initialScene = null;
+}
+
+// ---------- controls ----------
+let tool = 'wound', wshape = 'disc', rot = 0, placeSel = null, playing = true, initialScene = null, current = null;
+function seg(attr, cb) {
+  document.querySelectorAll('[' + attr + ']').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[' + attr + ']').forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+    cb(b.getAttribute(attr));
+  }));
+}
+seg('data-speed', v => send({ type: 'speed', n: +v }));
+seg('data-colour', v => send({ type: 'colour', v }));
+seg('data-tool', v => setTool(v));
+seg('data-shape', v => { wshape = v; $('angBox').classList.toggle('hide', v !== 'slash'); render(); });
+function setTool(v) {
+  tool = v; dish.className = 'dish t-' + v;
+  document.querySelectorAll('[data-tool]').forEach(o => o.setAttribute('aria-pressed', o.dataset.tool === v ? 'true' : 'false'));
+  $('woundCtl').classList.toggle('hide', v !== 'wound'); $('placeCtl').classList.toggle('hide', v !== 'place');
+}
+const bindOut = (id, f) => { const i = $(id), o = $(id + 'Out'); const u = () => { o.textContent = f(+i.value); render(); }; i.addEventListener('input', u); u(); };
+bindOut('wsize', v => v + ' cells'); bindOut('wstr', v => v + '%'); bindOut('wang', v => v + '°');
+bindOut('lam', v => v.toFixed(2));
+$('lam').addEventListener('input', () => send({ type: 'lam', v: +$('lam').value }));
+$('rotL').onclick = () => { rot = (rot + 1) % 4; $('rotOut').textContent = rot * 90 + '°'; };
+$('rotR').onclick = () => { rot = (rot + 3) % 4; $('rotOut').textContent = rot * 90 + '°'; };
+$('clearWorld').onclick = () => { send({ type: 'clear' }); setLabel('Empty world', 'Reef', 'Place species with the Place tool.'); initialScene = null; };
+function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Play'; send({ type: 'play', on: p }); }
+$('play').onclick = () => setPlaying(!playing);
+$('restart').onclick = () => { if (initialScene) loadScene(initialScene); else send({ type: 'restart' }); };
+$('follow').onchange = () => { send({ type: 'follow', on: $('follow').checked }); if (!$('follow').checked) fit(); };
+$('testBtn').onclick = () => {
+  send({ type: 'test', p: Object.assign(woundParams(), { horizon: 1000 }) });
+  $('verdict').className = 'verdict'; $('verdict').textContent = 'Wounding the largest body…'; $('spark').classList.remove('hide');
+  setPlaying(true);
+};
+let flashT; function flash(t) { $('flash').innerHTML = ''; const s = document.createElement('span'); s.textContent = t; $('flash').append(s); clearTimeout(flashT); flashT = setTimeout(() => $('flash').innerHTML = '', 3500); }
+
+// ---------- messages from the simulation ----------
+let rate = 0, lastT = 0, lastTime = performance.now(), deadNoted = false;
+function onSim(m) {
+  if (m.type === 'frame') {
+    const img = new ImageData(m.rgba, N, N); sctx.putImageData(img, 0, 0);
+    if (m.ctr && $('follow').checked) { V.cx = m.ctr[0]; V.cy = m.ctr[1]; }
+    render();
+    const tot = m.mass.reduce((a, b) => a + b, 0);
+    $('rStep').textContent = m.t.toLocaleString('en-US'); $('rMass').textContent = Math.round(tot).toLocaleString('en-US');
+    $('rCover').textContent = (100 * m.cover).toFixed(1) + '%'; $('rSpecies').textContent = m.S;
+    $('lamBox').style.opacity = m.S > 1 ? 1 : 0.5;
+    const now = performance.now();
+    if (now - lastTime > 1000) { rate = (m.t - lastT) / ((now - lastTime) / 1000); lastT = m.t; lastTime = now; $('rRate').textContent = Math.max(0, Math.round(rate)); }
+    if (tot < 1 && m.S && !deadNoted) { flash('Everything died out at step ' + m.t.toLocaleString('en-US') + '. Press Restart to try again.'); deadNoted = true; }
+    if (tot >= 1) deadNoted = false;
+    requestAnimationFrame(() => send({ type: 'ack' }));
+  } else if (m.type === 'test') {
+    if (!m.done) { $('verdict').textContent = `Wound removed ${Math.round(m.lost * 100)}% of the mass. Watching recovery…`; testSeries = []; }
+    else { $('verdict').className = 'verdict ' + m.cls; $('verdict').textContent = m.verdict; testSeries = m.tot; drawSpark(); }
+  } else if (m.type === 'note') flash(m.text);
+}
+let testSeries = [];
+function drawSpark() {
+  const c = $('spark'), dpr = window.devicePixelRatio || 1, w = c.clientWidth * dpr, h = 54 * dpr; c.width = w; c.height = h;
+  const x = c.getContext('2d'), s = testSeries; x.clearRect(0, 0, w, h); if (!s.length) return;
+  const max = Math.max(1.5, ...s), y = v => h - 4 * dpr - (v / max) * (h - 8 * dpr), X = i => i / 100 * w;
+  x.strokeStyle = 'rgba(152,160,171,.35)'; x.setLineDash([3, 4]); x.beginPath(); x.moveTo(0, y(1)); x.lineTo(w, y(1)); x.stroke(); x.setLineDash([]);
+  x.fillStyle = 'rgba(152,160,171,.9)'; x.font = `${10 * dpr}px IBM Plex Mono, monospace`; x.fillText('pre-wound mass', 4 * dpr, y(1) - 3 * dpr);
+  x.beginPath(); s.forEach((v, i) => i ? x.lineTo(X(i), y(v)) : x.moveTo(X(i), y(v)));
+  x.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--lamp'); x.lineWidth = 1.8 * dpr; x.stroke();
+  const L = s.length - 1; x.fillStyle = x.strokeStyle; x.beginPath(); x.arc(X(L), y(s[L]), 3 * dpr, 0, 7); x.fill();
+}
+
+// ---------- scenes ----------
+function setLabel(name, meta, note) { $('lName').textContent = name; $('lMeta').textContent = meta; $('lNote').textContent = note; }
+function loadScene(sc) {
+  // sc: {specs:[spec], fields:[[f0,f1,f2]], lam, label:[name, meta, note]}
+  initialScene = sc; $('verdict').textContent = ''; $('verdict').className = 'verdict'; $('spark').classList.add('hide');
+  send({ type: 'scene', specs: sc.specs, fields: sc.fields.map(f => f.map(a => Float64Array.from(a))), lam: sc.lam });
+  if (sc.lam != null) {
+    const v = Array.isArray(sc.lam) ? Math.max(...sc.lam) : sc.lam;
+    $('lam').value = v; $('lamOut').textContent = Array.isArray(sc.lam) ? sc.lam.map(x => (+x).toFixed(2)).join(' / ') : (+v).toFixed(2);
+  }
+  setLabel(...sc.label); deadNoted = false; if (!$('follow').checked) fit();
+}
+function loadSpecimen(key, mod) {
+  const sp = SP[key];
+  const meta = mod ? `Variant of no. ${sp.id} · ${mod.label}` : `No. ${sp.id} · ${sp.kind} · ${sp.origin}`;
+  document.querySelector('[data-colour="fields"]').click();
+  loadScene({ specs: [specOf(sp, mod)], fields: [fieldsOf(sp.stateU)], lam: null, label: [mod ? sp.name + ', modified' : sp.name, meta, mod ? mod.note : sp.note] });
+  document.querySelectorAll('.spec').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key && !mod ? 'true' : 'false'));
+}
+function placeItems(items) {
+  // same placement as the Python experiments: rot90 the body, centre it at (y, x), max-combine
+  const keys = [...new Set(items.map(i => i.key))];
+  const fields = keys.map(() => [0, 1, 2].map(() => new Float64Array(NN)));
+  for (const it of items) {
+    if (it.full) { const f = fieldsOf(SP[it.key].stateU), s = keys.indexOf(it.key); for (let c = 0; c < 3; c++) for (let i = 0; i < NN; i++) fields[s][c][i] = Math.max(fields[s][c][i], f[c][i]); continue; }
+    const sp = SP[it.key], m = sp.m, s = keys.indexOf(it.key), cy = Math.round(it.y), cx = Math.round(it.x);
+    for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) {
+      let sy = y, sx = x; for (let r = 0; r < it.rot; r++) { const t = sy; sy = sx; sx = m - 1 - t; }
+      const src = (sy * m + sx) * 3, i = wrap(cy + y - (m >> 1)) * N + wrap(cx + x - (m >> 1));
+      for (let c = 0; c < 3; c++) fields[s][c][i] = Math.max(fields[s][c][i], sp.bodyU[src + c] / 255);
+    }
+  }
+  return { specs: keys.map(k => specOf(SP[k])), fields };
+}
+function loadExperiment(ex) {
+  const sc = placeItems(ex.items);
+  const lamTxt = Array.isArray(ex.lam) ? ' · λ ' + ex.lam.map(x => x.toFixed(2)).join(' / ') + ' (per species)' : ' · λ ' + ex.lam;
+  loadScene(Object.assign(sc, { lam: ex.lam, label: [ex.name, ex.group + (sc.specs.length > 1 ? lamTxt : ''), ex.result] }));
+  if (sc.specs.length > 1) document.querySelector('[data-colour="species"]').click();
+}
+
+// ---------- thumbnails ----------
+const thumbs = {};
+function thumbCanvas(key, body) {
+  const id = key + (body ? 'b' : ''); if (thumbs[id]) return thumbs[id];
+  const sp = SP[key], m = body ? sp.m : N, u = body ? sp.bodyU : sp.stateU;
+  const c = document.createElement('canvas'); c.width = c.height = m;
+  const d = c.getContext('2d').createImageData(m, m);
+  for (let i = 0; i < m * m; i++) { d.data[i * 4] = u[i * 3]; d.data[i * 4 + 1] = u[i * 3 + 1]; d.data[i * 4 + 2] = u[i * 3 + 2]; d.data[i * 4 + 3] = body ? Math.min(255, 3 * Math.max(u[i * 3], u[i * 3 + 1], u[i * 3 + 2])) : 255; }
+  c.getContext('2d').putImageData(d, 0, 0); return thumbs[id] = c;
+}
+function miniThumb(key) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 64, 64); x.drawImage(thumbCanvas(key, true), 0, 0, 64, 64); return c; }
+function robustPill(sp) {
+  if (!sp.robust) return null; const r = sp.robust, p = document.createElement('span');
+  const f = r.fit; p.className = 'pill ' + (f >= 0.75 ? 'good' : f >= 0.5 ? 'warn' : 'bad');
+  p.textContent = 'robust ' + Math.round(f * 100) + '%'; p.title = `Formed and held steady from ${r.formed}/3 random starts to step 3,000; healed the standard wound in ${r.healed}/3; shifted copy ${r.shift ? 'passed' : 'failed (score halved)'}.`;
+  return p;
+}
+
+// ---------- tabs ----------
+function buildZoo() {
+  const pane = $('p-zoo');
+  for (const g of DATA.groups) {
+    const d = document.createElement('div');
+    d.innerHTML = '<h3></h3><p class="sub"></p><div class="list"></div>';
+    d.querySelector('h3').textContent = g.title; d.querySelector('.sub').textContent = g.note;
+    for (const key of g.keys) {
+      const sp = SP[key], b = document.createElement('button');
+      b.type = 'button'; b.className = 'spec'; b.dataset.key = key; b.setAttribute('aria-pressed', 'false');
+      const t = document.createElement('span'); t.innerHTML = '<span class="nm"></span><span class="kd"><span></span></span>';
+      t.querySelector('.nm').textContent = sp.name; t.querySelector('.kd span').textContent = sp.kind;
+      const p = robustPill(sp); if (p) t.querySelector('.kd').append(p);
+      b.append(miniThumb(key), t); b.onclick = () => { loadSpecimen(key); setTool('wound'); };
+      d.querySelector('.list').append(b);
+    }
+    pane.append(d);
+  }
+}
+function buildReef() {
+  const chips = $('chips');
+  for (const g of DATA.groups) for (const key of g.keys) {
+    const sp = SP[key], b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.dataset.place = key; b.setAttribute('aria-pressed', 'false');
+    const c = miniThumb(key); b.append(c, document.createTextNode(sp.name));
+    b.onclick = () => {
+      placeSel = key; $('placeName').textContent = sp.name;
+      document.querySelectorAll('[data-place]').forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+      setTool('place'); flash('Click the dish to place ' + sp.name + '.');
+    };
+    chips.append(b);
+  }
+  buildReefTable();
+  for (const ex of DATA.experiments.filter(e => e.group === 'Collision')) $('colList').append(expButton(ex));
+  for (const ex of DATA.experiments.filter(e => e.group === 'Multi-species reef')) $('multiList').append(expButton(ex));
+  for (const ex of DATA.experiments.filter(e => e.group === 'Predator and prey')) $('ppList').append(expButton(ex));
+  $('multiIntro').textContent = DATA.multiIntro; $('ppIntro').textContent = DATA.ppIntro;
+}
+const RCLS = { coexist: ['#7cc68a', 'both live'], growth: ['#e8b04a', 'one grows over 3×'], takeover: ['#e2715e', 'floods the world'], 'A wins': ['#5aa0c8', 'one is lost'], 'B wins': ['#5aa0c8', 'one is lost'], 'both die': ['#3a4250', 'both die'] };
+function buildReefTable() {
+  $('reefIntro').textContent = DATA.reefIntro;
+  $('reefLegend').innerHTML = Object.entries(RCLS).filter(([k]) => k !== 'B wins').map(([k, [c, t]]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
+  const t = $('reefTable'), rows = {};
+  t.innerHTML = '<thead><tr><th></th><th>λ 0</th><th>λ 0.5</th><th>λ 1</th></tr></thead><tbody></tbody>';
+  for (const ex of DATA.experiments.filter(e => e.group === 'Reef')) (rows[ex.pair] = rows[ex.pair] || []).push(ex);
+  for (const [pair, exs] of Object.entries(rows)) {
+    const tr = document.createElement('tr'), th = document.createElement('th'); th.textContent = pair; tr.append(th);
+    exs.sort((a, b) => a.lam - b.lam).forEach(ex => {
+      const td = document.createElement('td'), b = document.createElement('button');
+      b.type = 'button'; b.style.background = RCLS[ex.cls][0]; b.style.width = '44px'; b.setAttribute('aria-pressed', 'false');
+      b.title = ex.result; b.setAttribute('aria-label', pair + ', λ ' + ex.lam + ': ' + ex.result);
+      b.onclick = () => { document.querySelectorAll('#reefTable button').forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false')); loadExperiment(ex); setTool('wound'); };
+      td.append(b); tr.append(td);
+    });
+    t.querySelector('tbody').append(tr);
+  }
+}
+function expButton(ex) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'exp';
+  b.innerHTML = '<span class="t"></span><span class="tag"></span><span class="o"></span>';
+  b.querySelector('.t').textContent = ex.name; b.querySelector('.tag').textContent = ex.tag || '';
+  b.querySelector('.o').textContent = ex.result; b.onclick = () => { loadExperiment(ex); setTool('wound'); };
+  return b;
+}
+const CLS = { glides: ['#7cc68a', 'still glides'], slows: ['#4f8f6a', 'slows'], stops: ['#5aa0c8', 'stops moving'], splits: ['#b48ad8', 'splits'], unstable: ['#e8b04a', 'unstable'], floods: ['#e2715e', 'floods the world'], dies: ['#3a4250', 'dies'] };
+function buildHood() {
+  const S = DATA.sweep, sp = SP[S.key], pane = $('p-neighbourhood');
+  pane.innerHTML = `<div><h3>${sp.name}: one change at a time</h3><p class="sub"></p></div><div class="legend"></div><div class="hm"><table><thead></thead><tbody></tbody></table></div><p class="sub" id="hoodNote"></p>`;
+  pane.querySelector('.sub').textContent = S.intro;
+  pane.querySelector('.legend').innerHTML = Object.entries(CLS).map(([k, [c, t]]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
+  pane.querySelector('#hoodNote').textContent = S.outro;
+  const rd = document.createElement('div'); rd.innerHTML = '<h3>The ridge walk: relatives</h3><p class="sub"></p><canvas id="ridgePlot" height="240" style="width:100%;display:block"></canvas><div class="legend" id="ridgeLegend"></div><p class="sub" id="ridgeNote"></p>';
+  pane.append(rd); rd.querySelector('.sub').textContent = DATA.ridge.intro; rd.querySelector('#ridgeNote').textContent = DATA.ridge.outro;
+  rd.querySelector('#ridgeLegend').innerHTML = '<span><i style="background:#98a0ab"></i>passed 1,000 steps</span><span><i style="background:#7cc68a"></i>passed 4,000 steps and the shifted copy</span><span><i style="background:#e8b04a"></i>original Ring glider</span><span><i style="background:#e6e2d6"></i>in the zoo (click)</span>';
+  requestAnimationFrame(drawRidge);
+  const head = pane.querySelector('thead'), body = pane.querySelector('tbody');
+  const cols = S.mults.map(m => '×' + m), hcols = S.hmults.map(m => m === 0 ? 'off' : '×' + m);
+  let lastGroup = '';
+  for (const row of S.rows) {
+    const isH = row.name === 'h', group = isH ? 'h' : 'x';
+    if (group !== lastGroup) {
+      const tr = document.createElement('tr'); tr.innerHTML = '<th></th>' + (isH ? hcols : cols).map(c => `<th>${c}</th>`).join('');
+      (lastGroup ? body : head).append(tr); lastGroup = group;
+    }
+    const tr = document.createElement('tr'); const th = document.createElement('th'); th.textContent = row.label; th.title = row.title; tr.append(th);
+    row.cls.forEach((c, j) => {
+      const td = document.createElement('td'), b = document.createElement('button'), m = (isH ? S.hmults : S.mults)[j];
+      b.type = 'button'; b.style.background = CLS[c][0]; b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', `${row.title} ${m === 0 ? 'switched off' : '× ' + m}: ${CLS[c][1]}`);
+      b.title = `${row.title} ${m === 0 ? 'switched off' : '× ' + m}: ${CLS[c][1]}` + (c === 'glides' ? `, ${row.speed[j].toFixed(2)} cells per time unit` : '');
+      b.onclick = () => {
+        document.querySelectorAll('.hm td button').forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+        const lab = `${row.title} ${m === 0 ? 'switched off' : '× ' + m}`;
+        loadSpecimen(S.key, { name: row.name, k: row.k, m, tag: row.name + row.k + 'x' + m, label: lab, note: `${lab}. In the 1,000-step test this variant ${CLS[c][1]}${c === 'glides' ? ` at ${row.speed[j].toFixed(2)} cells per time unit (the original does ${S.baseSpeed.toFixed(2)})` : ''}. It starts from the adult glider, so you see how the body responds to the new rule.` });
+      };
+      td.append(b); tr.append(td);
+    });
+    body.append(tr);
+  }
+}
+function drawRidge() {
+  const c = $('ridgePlot'); if (!c || !c.clientWidth) return;
+  const dpr = window.devicePixelRatio || 1, w = c.clientWidth * dpr, h = 240 * dpr; c.width = w; c.height = h;
+  const x = c.getContext('2d'), R = DATA.ridge, pad = 34 * dpr;
+  const xs = R.pts.map(p => p[0]), ys = R.pts.map(p => p[1]);
+  const x0 = 0, x1 = Math.ceil(Math.max(...xs) * 2) / 2, y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+  const X = v => pad + (v - x0) / (x1 - x0) * (w - pad - 10 * dpr), Y = v => h - pad + 6 * dpr - (v - y0) / (y1 - y0) * (h - pad - 6 * dpr);
+  const css = getComputedStyle(document.documentElement);
+  x.strokeStyle = css.getPropertyValue('--rule'); x.fillStyle = css.getPropertyValue('--dim'); x.font = `${10.5 * dpr}px IBM Plex Mono, monospace`; x.lineWidth = dpr;
+  for (let v = 0; v <= x1 + 1e-9; v += 0.5) { x.beginPath(); x.moveTo(X(v), Y(y0)); x.lineTo(X(v), Y(y1)); x.stroke(); x.fillText(v.toFixed(1), X(v) - 8 * dpr, h - 16 * dpr); }
+  for (let v = y0; v <= y1; v += 5) { x.beginPath(); x.moveTo(X(x0), Y(v)); x.lineTo(X(x1), Y(v)); x.stroke(); x.fillText(v, 4 * dpr, Y(v) + 4 * dpr); }
+  x.fillText('speed, cells per time unit →', X(x1) - 200 * dpr, h - 4 * dpr); x.save(); x.translate(10 * dpr, pad); x.fillText('body size, thousandths of the world', 0, -14 * dpr); x.restore();
+  for (const p of R.pts) { x.fillStyle = p[2] ? '#7cc68a' : 'rgba(152,160,171,.55)'; x.beginPath(); x.arc(X(p[0]), Y(p[1]), (p[2] ? 3.2 : 2.2) * dpr, 0, 7); x.fill(); }
+  x.fillStyle = '#e8b04a'; x.beginPath(); x.arc(X(R.origin[0]), Y(R.origin[1]), 5 * dpr, 0, 7); x.fill();
+  c._hits = [];
+  const placed = [];
+  for (const z of R.zoo) {
+    const px = X(z.speed), py = Y(z.size), name = SP[z.key].name, tw = x.measureText(name).width;
+    x.strokeStyle = '#e6e2d6'; x.lineWidth = 2 * dpr; x.beginPath(); x.arc(px, py, 6 * dpr, 0, 7); x.stroke();
+    let lx = px + tw + 10 * dpr > w ? px - tw - 8 * dpr : px + 8 * dpr, ly = py - 6 * dpr;
+    while (placed.some(q => Math.abs(q[1] - ly) < 13 * dpr && lx < q[0] + q[2] && q[0] < lx + tw)) ly += 14 * dpr;
+    placed.push([lx, ly, tw]); x.fillStyle = '#e6e2d6'; x.fillText(name, lx, ly); c._hits.push([px / dpr, py / dpr, z.key]);
+  }
+  c.onclick = e => { const r = c.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const h = c._hits.find(q => Math.hypot(q[0] - mx, q[1] - my) < 12); if (h) loadSpecimen(h[2]); };
+}
+window.addEventListener('resize', () => requestAnimationFrame(drawRidge));
+function route() {
+  const t = (location.hash || '#zoo').slice(1), ok = ['zoo', 'reef', 'experiments', 'neighbourhood'].includes(t) ? t : 'zoo';
+  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === ok ? 'page' : 'false'));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + ok));
+  if (ok === 'neighbourhood') requestAnimationFrame(drawRidge);
+}
+window.addEventListener('hashchange', route);
+
+$('findings').innerHTML = DATA.findings;
+buildZoo(); buildReef(); buildHood(); route();
+loadSpecimen(DATA.groups[0].keys[0]);
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false);
+</script>
+</body>
+</html>

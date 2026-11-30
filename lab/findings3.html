@@ -1,0 +1,32 @@
+<div class="span"><h3>Round 3</h3></div>
+<div>
+  <h3>A · Stricter robustness</h3>
+  <h4>Only five known creatures pass every check</h4>
+  <p>The new score uses three random starts instead of two, asks for a steady pattern over steps 2,000–3,000, gives 1,500 steps to heal the standard wound, and adds a <b>shifted-copy control</b>: the same body moved 13 × 29 cells must behave the same, which catches creatures tipped over by rounding. Failing it halves the score.</p>
+  <p>Of 37 known creatures, five scored 100%: Trefoil, Green-rimmed cell, Bead drifter, Settling school and Roaming school. The Drifting triangle fell from 100% to 8%, and the Ring glider stayed at 50%. A 20-minute MAP-Elites run with the strict score (about 190 mutants, three starts each) filled 16 niches, 10 at 100%, and added four creatures: <b>Rose glider</b>, <b>Cyan flotilla</b> and <b>Cyan pair</b> at 100%, <b>Swift flotilla</b> at 83%. The pills in the Zoo tab now show this score.</p>
+</div>
+<div>
+  <h3>B · Self-replicators</h3>
+  <h4>One cell becomes a colony of look-alikes</h4>
+  <p>Every candidate started from a single isolated body. The score rewarded many separate bodies by step 3,000 that stay the parent's size and look alike. Four species from round one already did this, including <b>Cell culture</b>, which turns out to be a copier. Evolution from Slow dividers produced <b>Rapid copier</b>, whose descendants fill a 128 × 128 world with about 60 near-identical cells.</p>
+  <p>On a 256 × 256 world, from one body: Rapid copier went 2 → 16 → 45 → 106 bodies in 1,250 steps and filled the world with about 245 by step 2,250, then held. Cell culture reached 185, Mitotic cells 209 and Patient copier 90 by step 6,000, still growing. Colonies expand as discs: rim cells keep dividing while crowded interior cells stop, so growth is steady rather than exponential.</p>
+</div>
+<div>
+  <h3>C · The Ring glider's relatives</h3>
+  <h4>A ridge of gliders from 0.3 to 2.55 cells per time unit</h4>
+  <p>A walk through rule space, mutating only rules that still glide from the adult body, accepted 391 of 720 proposals. Of 41 relatives re-checked for 4,000 steps plus a shifted copy, 28 passed, with speeds from 0.30 to 2.55 (the Ring glider does about 1.0). Measured over 4,000 steps, none of the verified ones settled between 1.3 and 2.0, though several passed through that range early on: the fast ones are comets trailing streaks, a different way of moving.</p>
+  <p>Three relatives score 83% on the strict test, above the Ring glider's 50%: they heal wounds their parent cannot. A straight path of rules from the Ring glider to the Blue glider fails for most of its middle third, from either end, and the walk got no closer than 1.00 genome units from it (from 1.06), so they look like separate islands.</p>
+</div>
+<div>
+  <h3>D · Predators and prey</h3>
+  <h4>Engulfers and parasites, but no population cycles</h4>
+  <p>Each species can now sense the other at its own strength, so a predator can sense prey that ignores it. Two searches (about 420 pairings of growers with gliders) rewarded lagged, oscillating masses. The first was fooled by a joint explosion that looked like a cycle; the second, which demanded several oscillations and no flooding, found real behaviour but no sustained cycles.</p>
+  <p><b>Parasite coat</b>: within 300 steps the Blue glider's matter forms a ring around every Slow dividers cell. <b>Engulfer</b>: a mutant Mortal glider closes around one cell of a Roaming school and drifts with it for about 3,000 steps. Both pairs later set off runaway growth (around steps 1,700 and 3,200), which the predators never do alone.</p>
+</div>
+<div>
+  <h3>E · Reef-friendly species</h3>
+  <h4>Friendship between pairs does not add up</h4>
+  <p>Ten robust species met every other in pairs at sensing 0.5 and 1.0 (90 runs of 3,000 steps). 13 of 45 pairs coexisted at 0.5 and 9 at 1.0; only the Trefoil got on with three partners at both. When pairs fail, it is mostly by flooding (46 of 68 failures).</p>
+  <p>Four trios were friendly pair by pair at 0.5. Three of them coexisted together for 4,000 steps, but <b>Trefoil + Bead drifter + Fast relative</b> flooded the world, though each pair alone was fine. Every four-species reef flooded at 0.5. Weaker sensing worked: <b>Roaming school + Cyan flotilla + Cyan pair + Fast relative</b> coexisted at 0.25, and a Trefoil group of four at 0. The Reef tab loads all of these.</p>
+</div>
+<div class="span"><h3>Round 2</h3></div>
